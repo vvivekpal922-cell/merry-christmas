@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas</title>
+<meta name="claude:search" content="An animated Christmas card with falling snow, a garland of twinkling glowing lights and pine trees on a night sky. The name in the greeting can be clicked and edited. Also known as an e-card or holiday greeting.">
+<meta name="description" content="Animated Merry Christmas e-card with falling snow, glowing lights, and editable name and message.">
+<meta property="og:title" content="Merry Christmas Card">
+<meta property="og:description" content="Click to personalize this animated Christmas card with your own name and message.">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Fraunces:ital,opsz,wght@1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --sky-top:#08122b; --sky-bot:#1b2a4e; --snow:#f4f8ff; --ink:#fff6e0;
+  --gold:#ffcf5c; --red:#ff4d5a; --green:#4fe0a0; --blue:#6cc4ff; --hill:#e9f1ff; --pine:#0c2a2a;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root:not([data-theme="light"]){color-scheme:dark}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;overflow:hidden;background:linear-gradient(var(--sky-top),var(--sky-bot));color:var(--ink);font-family:'Fraunces',Georgia,serif}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.1}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#garland{position:absolute;left:0;top:0;width:100%;height:150px;z-index:3;overflow:visible}
+.wire{fill:none;stroke:#0a0f1d;stroke-width:2}
+.bulb{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:1;filter:drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 16px var(--c))}50%{opacity:.35;filter:drop-shadow(0 0 2px var(--c))}}
+main{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 160px}
+.small{font-style:italic;font-weight:300;font-size:clamp(1.1rem,3vw,1.5rem);margin:0;opacity:.85}
+h1{font-family:'Pinyon Script','Snell Roundhand',cursive;font-weight:400;font-size:clamp(3.6rem,15vw,9rem);line-height:1;margin:.1em 0;color:var(--gold);text-shadow:0 0 22px rgba(255,207,92,.55),0 0 60px rgba(255,150,60,.25)}
+.to{display:flex;align-items:baseline;gap:.5em;justify-content:center;flex-wrap:wrap}
+#name{font-family:'Pinyon Script',cursive;font-size:clamp(2.6rem,10vw,5.5rem);color:var(--snow);outline:none;border-bottom:2px dashed rgba(244,248,255,.35);padding:0 .2em;min-width:2ch;cursor:text;text-shadow:0 0 18px rgba(255,255,255,.35)}
+#name:focus{border-bottom-color:var(--gold);border-bottom-style:solid}
+.hint{font-size:.9rem;opacity:.6;font-style:italic;margin-top:1.2rem}
+.hills{position:absolute;left:0;right:0;bottom:0;height:34vh;min-height:170px;z-index:4;pointer-events:none}
+.hills svg{width:100%;height:100%;display:block}
+#msg{font-style:italic;font-weight:300;font-size:clamp(1.05rem,3vw,1.4rem);max-width:30em;margin:1.2rem auto 0;padding:.2em .5em;outline:none;border-bottom:1px dashed rgba(255,246,224,.3);cursor:text;line-height:1.5}
+#msg:focus{border-bottom:1px solid var(--gold)}
+#wbtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7;display:none;background:var(--gold);color:#2a1a00;border:0;border-radius:999px;padding:.7em 1.2em;font:inherit;font-weight:300;font-size:1rem;cursor:pointer;box-shadow:0 0 18px rgba(255,207,92,.5)}
+#wall{position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:7;width:min(360px,calc(100vw - 32px));max-height:60vh;display:none;flex-direction:column;background:rgba(8,18,43,.94);border:1px solid rgba(255,207,92,.4);border-radius:14px;padding:14px;gap:10px}
+#wall.open{display:flex}
+#wall h2{margin:0;font-size:1.05rem;font-weight:300;font-style:italic;color:var(--gold)}
+#wall input,#wall textarea{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.5em .7em}
+#wall textarea{resize:none;height:4.2em}
+#wall .send{align-self:flex-end;background:var(--red);color:#fff;border:0;border-radius:8px;padding:.5em 1.1em;font:inherit;cursor:pointer}
+#list{overflow:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
+#list p{margin:0;font-size:.95rem;line-height:1.4;background:rgba(255,255,255,.06);border-radius:8px;padding:.5em .7em}
+#list b{display:block;color:var(--gold);font-weight:300;font-style:italic}
+#gbtn{font:inherit;font-weight:300;font-size:.95rem;background:var(--red);color:#fff;border:0;border-radius:999px;padding:.65em 1.2em;cursor:pointer;box-shadow:0 0 16px rgba(255,77,90,.5)}
+#gift{position:fixed;left:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:7;width:min(340px,calc(100vw - 32px));max-height:70vh;overflow:auto;display:none;flex-direction:column;gap:9px;background:rgba(8,18,43,.95);border:1px solid rgba(255,207,92,.4);border-radius:14px;padding:14px}
+#gift.open{display:flex}
+#gift h2{margin:0;font-size:1.05rem;font-weight:300;font-style:italic;color:var(--gold)}
+#gift input,#gift textarea{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.5em .7em}
+#gift textarea{resize:none;height:4em}
+#gift ol{margin:0;padding-left:1.2em;font-size:.88rem;line-height:1.45;opacity:.85}
+#gpay,#gwa{text-align:center;text-decoration:none;background:var(--gold);color:#2a1a00;border-radius:8px;padding:.6em;font-weight:300}
+#gwa[hidden]{display:none}
+#gcopy{font:inherit;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:.55em;cursor:pointer}
+#sup{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 150px)}
+#cpy{font:inherit;font-style:italic;font-weight:300;font-size:.85rem;color:var(--ink);background:rgba(8,18,43,.7);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:.55em 1em;cursor:pointer}
+#sbtn{color:var(--ink);text-decoration:none;font-style:italic;font-weight:300;font-size:.95rem;border:1px solid rgba(255,207,92,.5);border-radius:999px;padding:.6em 1.1em;background:rgba(8,18,43,.7)}
+#sbtn[hidden]{display:none}
+#sbtn:hover,#sbtn:focus-visible{border-color:var(--gold);box-shadow:0 0 14px rgba(255,207,92,.4)}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle at 50% 40%,#1b2a4e,#08122b 70%);cursor:pointer;transition:opacity 1s ease .2s}
+#intro.fade{opacity:0;pointer-events:none}
+#intro p{margin:0;font-style:italic;font-weight:300;font-size:1.2rem;color:var(--gold);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.env{position:relative;width:min(300px,78vw);height:min(200px,52vw);background:#b3202e;border-radius:6px;box-shadow:0 0 40px rgba(255,77,90,.35);animation:bob 3s ease-in-out infinite;transition:transform 1s ease}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.env::before{content:'';position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,transparent 49.5%,#8f1824 50%) left/50% 100% no-repeat,linear-gradient(225deg,transparent 49.5%,#8f1824 50%) right/50% 100% no-repeat}
+.flap{position:absolute;left:0;top:0;width:100%;height:58%;background:#d12a3a;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s ease;backface-visibility:visible}
+.seal{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 0 18px rgba(255,207,92,.7);transition:opacity .4s}
+#intro.open .flap{transform:rotateX(180deg)}
+#intro.open .seal{opacity:0}
+#intro.fade .env{transform:scale(1.5) translateY(30px)}
+body.pre main{opacity:0}
+body.pre #garland{opacity:0}
+#garland{transition:opacity 1.8s ease .3s}
+main{transition:opacity .6s ease}
+body:not(.pre) h1{animation:ink 2.4s ease-out .4s both}
+@keyframes ink{from{clip-path:inset(-30% 105% -30% -5%)}to{clip-path:inset(-30% -5% -30% -5%)}}
+body:not(.pre) .to,body:not(.pre) #msg{animation:rise 1.2s ease 1.8s both}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+#gdone{font:inherit;color:#fff;background:var(--red);border:0;border-radius:8px;padding:.6em;cursor:pointer}
+#thanks{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,18,43,.88);overflow:hidden}
+#thanks.show{display:flex}
+.tbox{position:relative;text-align:center;max-width:22em;padding:24px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.tgift{font-size:5rem;animation:hop 1.2s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,207,92,.7))}
+@keyframes hop{50%{transform:translateY(-14px) rotate(-6deg)}}
+#tname{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(2.6rem,10vw,4rem);margin:.1em 0;color:var(--gold);text-shadow:0 0 22px rgba(255,207,92,.55)}
+.tbox p{margin:0 0 1.2rem;font-style:italic;font-weight:300;line-height:1.5}
+#tclose{font:inherit;background:var(--gold);color:#2a1a00;border:0;border-radius:999px;padding:.65em 1.4em;cursor:pointer}
+#conf span{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.tbox,.tgift,#conf span{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.env,#intro p{animation:none}h1,.to,#msg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bulb,.stars i{animation:none}}
+</style>
+</head>
+<body class="pre">
+<div id="intro" role="button" tabindex="0" aria-label="Open the card">
+  <div class="env"><div class="flap"></div><div class="seal">🎄</div></div>
+  <p>Tap to open your card</p>
+</div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<svg id="garland" aria-hidden="true" preserveAspectRatio="none"></svg>
+<main>
+  <p class="small">Wishing you a</p>
+  <h1>Merry Christmas</h1>
+  <div class="to"><span class="small">dear</span><span id="name" contenteditable="true" spellcheck="false" role="textbox" aria-label="Recipient name, editable">Friend</span></div>
+  <p id="msg" contenteditable="true" spellcheck="false" role="textbox" aria-label="Card message, editable">May your days be merry and bright, and your home full of warmth and light.</p>
+  <p class="hint">Click the name or the message to write your own.</p>
+</main>
+<button id="wbtn" type="button">Wishes</button>
+<section id="gift" aria-label="Gift this card">
+  <h2>Gift this card</h2>
+  <input id="gf" maxlength="30" placeholder="Your name">
+  <input id="gt" maxlength="30" placeholder="Friend name">
+  <textarea id="gm" maxlength="160" placeholder="Message for the card"></textarea>
+  <a id="gpay" href="upi://pay?pa=vivekpal72@axl&amp;pn=Vivek%20Pal&amp;am=30&amp;cu=INR">Pay ₹30 by UPI</a>
+  <ol><li>Pay ₹30 by UPI.</li><li>Tap Copy order details.</li><li>Send the details and your payment screenshot to Vivek.</li><li>You get your card link. Send it to your friend.</li></ol>
+  <button id="gcopy" type="button">Copy order details</button>
+  <button id="gdone" type="button">I have paid</button>
+  <a id="gwa" href="#" hidden>Send on WhatsApp</a>
+</section>
+<div id="thanks" role="dialog" aria-label="Thank you">
+  <div id="conf" aria-hidden="true"></div>
+  <div class="tbox"><div class="tgift">🎁</div><h2 id="tname">Thank you!</h2><p>Vivek will check your payment and send you the card link soon. Send your payment screenshot with the order details.</p><button id="tclose" type="button">Back to the card</button></div>
+</div>
+<div id="sup"><button id="gbtn" type="button">Gift this card ₹30</button><a id="sbtn" href="upi://pay?pa=vivekpal72@axl&amp;pn=Vivek%20Pal&amp;cu=INR">Support / Custom Card</a><button id="cpy" type="button">Copy UPI ID</button></div>
+<section id="wall" aria-label="Wishes from visitors">
+  <h2>Leave a wish for everyone</h2>
+  <input id="wn" maxlength="30" placeholder="Your name">
+  <textarea id="wt" maxlength="200" placeholder="Write your Christmas wish"></textarea>
+  <button class="send" id="ws" type="button">Post wish</button>
+  <div id="list"></div>
+</section>
+<div class="hills" aria-hidden="true">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+    <g fill="var(--pine)">
+      <g id="t"><path d="M0 -150 L40 -70 L18 -70 L55 0 L-55 0 L-18 -70 L-40 -70Z"/></g>
+      <use href="#t" transform="translate(120 250) scale(1.1)"/>
+      <use href="#t" transform="translate(240 262) scale(.8)"/>
+      <use href="#t" transform="translate(980 255) scale(1.2)"/>
+      <use href="#t" transform="translate(1090 265) scale(.85)"/>
+      <use href="#t" transform="translate(880 268) scale(.7)"/>
+    </g>
+    <path d="M0 230 Q200 180 420 225 T820 215 T1200 200 V300 H0Z" fill="var(--hill)" opacity=".95"/>
+    <path d="M0 270 Q300 235 600 265 T1200 255 V300 H0Z" fill="#fff"/>
+  </svg>
+</div>
+<canvas id="snow"></canvas>
+<script>
+(function(){
+  // Stars
+  var s=document.getElementById('stars'),h='';
+  for(var i=0;i<70;i++)h+='<i style="left:'+Math.random()*100+'%;top:'+Math.random()*60+'%;animation-delay:'+(Math.random()*4).toFixed(1)+'s"></i>';
+  s.innerHTML=h;
+
+  // Garland of lights
+  var g=document.getElementById('garland'),cols=['#ff4d5a','#ffcf5c','#4fe0a0','#6cc4ff'];
+  function build(){
+    var w=innerWidth,n=Math.max(8,Math.round(w/60)),seg=w/n,d='M0 0',out='';
+    for(var i=0;i<n;i++){d+=' Q'+(seg*i+seg/2)+' 70 '+(seg*(i+1))+' 0';}
+    out='<path class="wire" d="'+d+'"/>';
+    for(var i=0;i<n;i++){
+      for(var k=1;k<=2;k++){
+        var t=k/3,x=seg*i+seg*t,y=2*t*(1-t)*70,c=cols[(i*2+k)%4];
+        out+='<g class="bulb" style="--c:'+c+';animation-delay:'+(((i*2+k)%5)*.45).toFixed(2)+'s"><rect x="'+(x-2)+'" y="'+y+'" width="4" height="7" fill="#0a0f1d"/><ellipse cx="'+x+'" cy="'+(y+14)+'" rx="6" ry="9" fill="'+c+'"/></g>';
+      }
+    }
+    g.setAttribute('viewBox','0 0 '+w+' 150');g.innerHTML=out;
+  }
+  build();addEventListener('resize',build);
+
+  // Editable name
+  var nm=document.getElementById('name');
+  try{var v=localStorage.getItem('xmas-name');if(v)nm.textContent=v;}catch(e){}
+  nm.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();nm.blur();}});
+  nm.addEventListener('input',function(){
+    if(nm.textContent.length>24)nm.textContent=nm.textContent.slice(0,24);
+    try{localStorage.setItem('xmas-name',nm.textContent);}catch(e){}
+  });
+  nm.addEventListener('blur',function(){if(!nm.textContent.trim())nm.textContent='Friend';});
+
+  // Editable message
+  var mg=document.getElementById('msg');
+  try{var m=localStorage.getItem('xmas-msg');if(m)mg.textContent=m;}catch(e){}
+  mg.addEventListener('input',function(){
+    if(mg.textContent.length>160)mg.textContent=mg.textContent.slice(0,160);
+    try{localStorage.setItem('xmas-msg',mg.textContent);}catch(e){}
+  });
+  mg.addEventListener('blur',function(){if(!mg.textContent.trim())mg.textContent='Merry Christmas and a happy new year!';});
+
+  // Live wishes wall (shared between everyone who opens the link)
+  (async function(){
+    var db=null;
+    try{db=await claude.use('db');}catch(e){}
+    if(!db)return;
+    var btn=document.getElementById('wbtn'),wall=document.getElementById('wall'),list=document.getElementById('list');
+    btn.style.display='block';
+    btn.onclick=function(){wall.classList.toggle('open');};
+    var col=db.collection('wishes');
+    col.orderBy('t','desc').limit(40).onSnapshot(function(snap){
+      list.textContent='';
+      snap.docs.forEach(function(d){
+        var v=d.data(),p=document.createElement('p'),b=document.createElement('b');
+        b.textContent=String(v.n||'A friend').slice(0,30);
+        p.appendChild(b);p.appendChild(document.createTextNode(String(v.m||'').slice(0,200)));
+        list.appendChild(p);
+      });
+      btn.textContent='Wishes ('+snap.docs.length+')';
+      if(!snap.docs.length){var e=document.createElement('p');e.textContent='No wishes yet. Be the first.';list.appendChild(e);}
+    },function(){});
+    document.getElementById('ws').onclick=async function(){
+      var n=document.getElementById('wn').value.trim(),t=document.getElementById('wt').value.trim();
+      if(!t)return;
+      try{await col.add({n:n||'A friend',m:t,t:Date.now()});document.getElementById('wt').value='';}catch(e){}
+    };
+  })();
+
+  // Copy UPI ID
+  var cp=document.getElementById('cpy'),upi='vivekpal72@axl';
+  cp.addEventListener('click',function(){
+    var done=function(t){cp.textContent=t;setTimeout(function(){cp.textContent='Copy UPI ID';},3000);};
+    try{navigator.clipboard.writeText(upi).then(function(){done('Copied');},function(){done(upi);});}catch(e){done(upi);}
+  });
+
+  // Gift flow
+  var PRICE=30,WA='';
+  var gi=function(i){return document.getElementById(i);};
+  gi('gbtn').onclick=function(){gi('gift').classList.toggle('open');};
+  function order(){return 'Christmas card gift order\nFrom: '+(gi('gf').value.trim()||'-')+'\nTo: '+(gi('gt').value.trim()||'-')+'\nMessage: '+(gi('gm').value.trim()||'-')+'\nAmount: Rs '+PRICE;}
+  function sync(){
+    gi('gpay').href='upi://pay?pa=vivekpal72@axl&pn=Vivek%20Pal&am='+PRICE+'&cu=INR&tn='+encodeURIComponent('Christmas card gift '+(gi('gt').value.trim()));
+    if(WA){var w=gi('gwa');w.hidden=false;w.href='https://wa.me/'+WA+'?text='+encodeURIComponent(order());}
+  }
+  ['gf','gt','gm'].forEach(function(i){gi(i).addEventListener('input',sync);});sync();
+  gi('gcopy').onclick=function(){
+    var b=gi('gcopy'),t=order();
+    var d=function(x){b.textContent=x;setTimeout(function(){b.textContent='Copy order details';},3000);};
+    try{navigator.clipboard.writeText(t).then(function(){d('Copied');},function(){d('Copy failed, note the details');});}catch(e){d('Copy failed, note the details');}
+  };
+
+  // Opening animation
+  var intro=document.getElementById('intro'),opened=false;
+  function openCard(){
+    if(opened)return;opened=true;
+    intro.classList.add('open');
+    setTimeout(function(){intro.classList.add('fade');document.body.classList.remove('pre');},700);
+    setTimeout(function(){intro.style.display='none';},2000);
+  }
+  intro.addEventListener('click',openCard);
+  intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openCard();}});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){intro.style.display='none';document.body.classList.remove('pre');opened=true;}
+  intro.focus();
+
+  // Thank-you celebration
+  var th=gi('thanks'),cf=gi('conf'),cc=['#ff4d5a','#ffcf5c','#4fe0a0','#6cc4ff','#ffffff'];
+  gi('gdone').onclick=function(){
+    var n=gi('gf').value.trim();
+    gi('tname').textContent=n?('Thank you, '+n+'!'):'Thank you!';
+    gi('gift').classList.remove('open');
+    cf.textContent='';
+    for(var i=0;i<70;i++){
+      var s=document.createElement('span');
+      s.style.left=(Math.random()*100)+'%';
+      s.style.background=cc[i%cc.length];
+      s.style.animationDuration=(2.5+Math.random()*2.5).toFixed(2)+'s';
+      s.style.animationDelay=(Math.random()*1.2).toFixed(2)+'s';
+      cf.appendChild(s);
+    }
+    th.classList.add('show');
+  };
+  gi('tclose').onclick=function(){th.classList.remove('show');cf.textContent='';};
+
+  // Snow
+  var c=document.getElementById('snow'),x=c.getContext('2d'),f=[],W,H,dpr=Math.min(devicePixelRatio||1,2);
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);}
+  size();addEventListener('resize',size);
+  var N=Math.min(220,Math.round(innerWidth/5));
+  for(var i=0;i<N;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.8+.8,v:Math.random()*.9+.4,p:Math.random()*6.28,a:Math.random()*.5+.4});
+  function draw(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<f.length;i++){
+      var p=f[i];
+      if(!still){p.y+=p.v*(.6+p.r/3);p.p+=.012;p.x+=Math.sin(p.p)*.5;}
+      if(p.y>H+5){p.y=-5;p.x=Math.random()*W;}
+      if(p.x>W+5)p.x=-5;if(p.x<-5)p.x=W+5;
+      x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fillStyle='rgba(255,255,255,'+p.a+')';x.fill();
+    }
+    if(!still)requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
